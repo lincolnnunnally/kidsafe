@@ -61,7 +61,8 @@ apps may advertise each other.
   forever. Old `/kids/...` links redirect to the same page without `/kids` (`next.config.ts`).
 - **A normal scan never shows the child's name or photo** unless the parent chose to, or marked the
   child missing (`kidScanView` in `src/lib/kidsafe.ts`). Real tag codes are never slowed or blocked.
-- **Email:** Resend, sent as "Kid Safe <no-reply@emails.unitedundergod.org>". Test accounts
+- **Email:** the shared email service first (`SHARED_EMAIL_KEY`, `src/lib/sharedmail.ts`), our own Resend sender
+  as the backup; a tag alert goes by the backup whenever the service does not confirm. Sent as "Kid Safe <no-reply@emails.unitedundergod.org>". Test accounts
   (`@appengine.test`, `@resend.dev`) send admin notices to `delivered+kidsafe-admin@resend.dev`,
   readable with the Resend tools: prove an email by reading it and following its link.
 - **Texts:** off until a Twilio number is set (`src/lib/sms.ts`); that is an owner task.

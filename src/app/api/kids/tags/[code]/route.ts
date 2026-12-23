@@ -125,7 +125,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ code: stri
           const mail = kidAlertEmail({
             childName: child.first_name, kind: action, town, mapUrl, message, finderContact, accuracyM, manageUrl, missing: child.missing,
           });
-          await sendEmail({ to, from: KID_EMAIL_FROM, ...mail });
+          await sendEmail({ to, from: KID_EMAIL_FROM, ...mail, mustArrive: true });
           alerted = true;
         }
       } catch (e) {

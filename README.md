@@ -13,7 +13,7 @@ scanned. Live at https://kidsafe.unitedundergod.org.
 - `supabase/migrations`: the `ks_*` tables on the shared LPL Supabase project (already applied).
 
 Environment (Vercel project `kidsafe`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, optional `RESEND_REPLY_TO`, `KIDSAFE_ADMIN_EMAIL`, and the
+`SUPABASE_SERVICE_ROLE_KEY`, `SHARED_EMAIL_KEY` (shared email service), `RESEND_API_KEY` (backup sender), optional `RESEND_REPLY_TO`, `KIDSAFE_ADMIN_EMAIL`, and the
 Twilio variables in `src/lib/sms.ts` once there is a texting number.
 
 ```bash

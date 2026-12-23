@@ -1,17 +1,32 @@
-// Server-only email via Resend, from Kid Safe's own name on the ecosystem's verified sending
-// subdomain (emails.unitedundergod.org). The API key never leaves the server.
+// Server-only email, from Kid Safe's own name on the ecosystem's verified sending subdomain
+// (emails.unitedundergod.org): the shared email service first (lib/sharedmail.ts), with our own
+// Resend sender as the backup. The API keys never leave the server.
 
-type SendArgs = { to: string; subject: string; html: string; text: string; from?: string };
+import { sendShared } from "./sharedmail.ts";
+
+type SendArgs = {
+  to: string; subject: string; html: string; text: string; from?: string;
+  /** A missed one is worse than a second copy (a found child): if the shared service doesn't confirm in 8 seconds, we send it ourselves. */
+  mustArrive?: boolean;
+};
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
+  return Boolean(process.env.SHARED_EMAIL_KEY?.trim() || process.env.RESEND_API_KEY?.trim());
 }
 
-export async function sendEmail({ to, subject, html, text, from: fromName }: SendArgs): Promise<void> {
+export async function sendEmail({ to, subject, html, text, from: fromName, mustArrive }: SendArgs): Promise<void> {
   const key = process.env.RESEND_API_KEY?.trim();
-  if (!key) throw new Error("email_not_configured");
   const from = fromName || KID_EMAIL_FROM;
   const replyTo = process.env.RESEND_REPLY_TO;
+
+  const shared = process.env.SHARED_EMAIL_KEY?.trim();
+  if (shared && from === KID_EMAIL_FROM) {
+    const result = await sendShared({ to, subject, html, text, replyTo: replyTo?.trim() }, shared, mustArrive ? 8_000 : undefined);
+    if (result === "sent") return;
+    // It may have gone out: say it failed, and don't risk a second copy.
+    if (result === "unsure" && !mustArrive) throw new Error("shared_email_unsure");
+  }
+  if (!key) throw new Error("email_not_configured");
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
